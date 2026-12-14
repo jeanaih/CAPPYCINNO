@@ -102,6 +102,7 @@ export interface VoterSessionStatus {
   votesUsedToday: number;
   remainingVotesToday: number;
   lastVotedHousemateIds: string[];
+  votesByHousemate: Record<string, number>;
 }
 
 export interface WatchProgressEntry {

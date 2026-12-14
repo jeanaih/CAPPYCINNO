@@ -32,7 +32,7 @@ const ADMIN_TOKEN_KEY = 'relaycast_admin_token_v1';
 const VOTER_CODE_KEY = 'cappycinno_voter_code_v1';
 const VIEWER_SESSION_KEY = 'cappycinno_live_session_v1';
 const LAST_SEEN_ANN_KEY = 'cappycinno_last_seen_ann_v1';
-const LOGO_ASSET_PATH = '/assets/aistudio/Gemini_Generated_Image_p8l4enp8l4enp8l4__1__ee3d5b51.png';
+const LOGO_ASSET_PATH = '/assets/aistudio/Gemini_Generated_Image_75sjzo75sjzo75sj.png';
 
 function buildReplayPseudoChannel(rep: EpisodeReplay): StreamChannel {
   return {
@@ -1179,20 +1179,6 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             {mode === 'public' && (
               <>
-                <button
-                  type="button"
-                  onClick={() => handleChangeStage({ type: 'voting' })}
-                  className="relative h-10 w-10 rounded-xl border border-[#D9CBB9] bg-[#FFFDF9] hover:bg-[#EFE7DA] overflow-hidden flex items-center justify-center transition-colors shrink-0 p-1.5"
-                  title="Housemates Fan Voting"
-                  aria-label="Open Housemates Fan Voting"
-                >
-                  <img
-                    src="/src/assets/images/Gemini_Generated_Image_pcm797pcm797pcm7.png"
-                    alt="Fan Voting"
-                    className="h-full w-full object-contain rounded-sm"
-                  />
-                </button>
-
                 <button
                   type="button"
                   onClick={handleOpenAnnouncements}

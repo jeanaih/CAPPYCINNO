@@ -24,7 +24,7 @@
         }
       ],
       "queue": [],
-      "updatedAt": "2026-12-14T04:13:52.191Z"
+      "updatedAt": "2026-12-14T06:07:54.800Z"
     },
     {
       "id": "extra-live",
@@ -57,23 +57,34 @@
         }
       ],
       "queue": [],
-      "updatedAt": "2026-12-14T04:13:52.191Z"
+      "updatedAt": "2026-12-14T06:07:54.801Z"
+    },
+    {
+      "id": "channel-1797224916238",
+      "title": "MUSIC",
+      "subtitle": "Simultaneous live broadcast stream.",
+      "categoryTag": "Live Feed",
+      "thumbnailUrl": "/src/assets/images/primetime_stream_cover_1797169991527.jpg",
+      "status": "live",
+      "liveLock": true,
+      "standbyMessage": "Stream is preparing to go live. Please stay tuned.",
+      "defaultSourceId": "srv-1797224947678",
+      "sources": [
+        {
+          "id": "srv-1797224947678",
+          "label": "SOUNDS",
+          "rawUrl": "https://youtu.be/IdZEv52a1ig?si=SiUeT5FJ3XkYEn8X",
+          "platform": "youtube",
+          "qualityLabel": "1080p HD",
+          "enabled": true,
+          "notes": ""
+        }
+      ],
+      "queue": [],
+      "updatedAt": "2026-12-14T06:07:54.801Z"
     }
   ],
   "replays": [
-    {
-      "id": "rep-1797217213011",
-      "title": "PBB EXTRA DECEMBER 13",
-      "category": "extra",
-      "episodeLabel": "DECEMBER 13",
-      "durationLabel": "Full",
-      "rawUrl": "https://www.youtube.com/live/-q6ZZOI1ElE?si=PBG-BNK9iUEG0xM7",
-      "platform": "youtube",
-      "thumbnailUrl": "https://i.ytimg.com/vi/-q6ZZOI1ElE/hqdefault.jpg",
-      "description": "",
-      "enabled": true,
-      "createdAt": "2026-12-14T03:00:13.011Z"
-    },
     {
       "id": "pbb-c3-day-50",
       "title": "Day 50 – Welcome back sa outside world, Shea & Raheel!",
@@ -593,7 +604,20 @@
       "description": "PBB Collab 3.0 – Primetime Replay (Day 1)",
       "enabled": true,
       "createdAt": "2026-12-13T14:40:00.000Z"
+    },
+    {
+      "id": "rep-1797217213011",
+      "title": "PBB EXTRA DECEMBER 13",
+      "category": "extra",
+      "episodeLabel": "December 13",
+      "durationLabel": "Full",
+      "rawUrl": "https://www.youtube.com/live/-q6ZZOI1ElE?si=PBG-BNK9iUEG0xM7",
+      "platform": "youtube",
+      "thumbnailUrl": "https://i.ytimg.com/vi/-q6ZZOI1ElE/hqdefault.jpg",
+      "description": "",
+      "enabled": true,
+      "createdAt": "2026-12-14T03:00:13.011Z"
     }
   ],
-  "updatedAt": "2026-12-14T04:13:52.191Z"
+  "updatedAt": "2026-12-14T06:07:54.801Z"
 }

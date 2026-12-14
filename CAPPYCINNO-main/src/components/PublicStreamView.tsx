@@ -781,6 +781,19 @@ export const PublicStreamView: React.FC<PublicStreamViewProps> = ({
   // ==================== 4. NETFLIX-STYLE BEIGE COFFEE HOMEPAGE ====================
   return (
     <main className="w-full pb-16">
+
+      {/* FAN VOTE RANKINGS — pinaka taas */}
+      {voting && (voting.housemates ?? []).filter((h) => h.enabled).length > 0 && (
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-5 sm:pt-6">
+          <FanVoteWidget
+            voting={voting}
+            voterSession={voterSession ?? null}
+            onVote={onVote ?? (async () => ({ ok: false }))}
+            onOpenVoting={() => onChangeStage({ type: 'voting' })}
+          />
+        </div>
+      )}
+
       {/* Featured Cinema Hero Banner */}
       {heroChannel && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-5 sm:pt-6">
@@ -1374,15 +1387,7 @@ export const PublicStreamView: React.FC<PublicStreamViewProps> = ({
           )}
         </section>
 
-        {/* ROW 4: FAN VOTE RANKINGS */}
-        {voting && (voting.housemates ?? []).filter((h) => h.enabled).length > 0 && (
-          <FanVoteWidget
-            voting={voting}
-            voterSession={voterSession ?? null}
-            onVote={onVote ?? (async () => ({ ok: false }))}
-            onOpenVoting={() => onChangeStage({ type: 'voting' })}
-          />
-        )}
+        {/* ROW 4: FAN VOTE RANKINGS — moved to top */}
 
       </div>
     </main>
@@ -1463,7 +1468,7 @@ const FanVoteWidget: React.FC<FanVoteWidgetProps> = ({ voting, voterSession, onV
       {/* Desktop: 3 cards in one row */}
       <div className="hidden sm:grid grid-cols-3 gap-3">
         {top3.map((hm, i) => {
-          const myVotes = (localVotes[hm.id] || 0) + (voterSession?.lastVotedHousemateIds ?? []).filter((id) => id === hm.id).length;
+          const myVotes = (localVotes[hm.id] || 0) + (voterSession?.votesByHousemate?.[hm.id] ?? 0);
           const hasVoted = myVotes > 0;
           const bc = borderColor(hm.name);
           const hc = heartColor(hm.name);
@@ -1506,7 +1511,7 @@ const FanVoteWidget: React.FC<FanVoteWidgetProps> = ({ voting, voterSession, onV
       <div className="sm:hidden">
         {top3[0] && (() => {
           const hm = top3[0];
-          const myVotes = (localVotes[hm.id] || 0) + (voterSession?.lastVotedHousemateIds ?? []).filter((id) => id === hm.id).length;
+          const myVotes = (localVotes[hm.id] || 0) + (voterSession?.votesByHousemate?.[hm.id] ?? 0);
           const hasVoted = myVotes > 0;
           const bc = borderColor(hm.name);
           const hc = heartColor(hm.name);
@@ -1672,12 +1677,9 @@ const VotingPage: React.FC<VotingPageProps> = ({
     const [showPlus, setShowPlus] = React.useState(false);
     const [localVotes, setLocalVotes] = React.useState(0);
 
-    // Count how many times this housemate was voted in this session
-    const sessionVoteCount = React.useMemo(() =>
-      (voterSession?.lastVotedHousemateIds ?? []).filter((id) => id === hm.id).length + localVotes,
-      [localVotes]
-    );
+    const sessionVoteCount = (voterSession?.votesByHousemate?.[hm.id] ?? 0) + localVotes;
     const hasVoted = sessionVoteCount > 0;
+    const pct = totalVotes > 0 ? ((hm.votes / totalVotes) * 100).toFixed(1) : '0.0';
 
     const handleVoteClick = async () => {
       if (remaining <= 0 || isBusy) return;
@@ -1689,6 +1691,14 @@ const VotingPage: React.FC<VotingPageProps> = ({
 
     return (
       <div className={`rounded-xl border-2 ${s.border} bg-[#FFFDF9] flex items-center gap-3 px-3 py-2.5`}>
+        {/* Rank number */}
+        <div className="shrink-0 w-7 text-center">
+          {rank === 1
+            ? <Crown className={`w-4 h-4 mx-auto ${s.rank}`} />
+            : <span className={`text-xs font-bold tabular-nums ${s.rank}`}>#{rank}</span>
+          }
+        </div>
+
         {/* Avatar */}
         <div className={`h-11 w-11 rounded-lg overflow-hidden shrink-0 border-2 ${s.border}`}>
           {hm.imageUrl
@@ -1699,30 +1709,30 @@ const VotingPage: React.FC<VotingPageProps> = ({
 
         {/* Details */}
         <div className="min-w-0 flex-1">
-          <div className={`text-[10px] font-bold ${s.rank} tabular-nums`}>Rank #{rank} · {hm.votes.toLocaleString()} votes</div>
           <h3 className="font-display text-sm font-bold text-[#2C1A10] truncate leading-tight">{hm.name}</h3>
-          {hm.tagline && <p className="text-[10px] text-[#6F5341] truncate">{hm.tagline}</p>}
+          <div className="flex items-center gap-1.5 mt-0.5">
+            <span className={`text-[10px] font-bold tabular-nums ${s.rank}`}>{hm.votes.toLocaleString()} votes</span>
+            <span className="text-[10px] text-[#9A7E6B]">·</span>
+            <span className="text-[10px] text-[#6F5341] tabular-nums">{pct}%</span>
+          </div>
+          {/* Vote progress bar */}
+          <div className="mt-1 h-1 w-full rounded-full bg-[#EFE7DA] overflow-hidden">
+            <div className={`h-full rounded-full ${s.bar} transition-all duration-500`}
+              style={{ width: `${Math.min(100, Math.max(parseFloat(pct), hm.votes > 0 ? 3 : 0))}%` }} />
+          </div>
         </div>
 
-        {/* Vote count + Heart */}
+        {/* My vote count + Heart */}
         <div className="shrink-0 flex items-center gap-1.5">
-          {/* My vote count for this housemate */}
           {sessionVoteCount > 0 && (
-            <span className={`text-[11px] font-bold tabular-nums ${s.rank}`}>
-              {sessionVoteCount}
-            </span>
+            <span className={`text-[11px] font-bold tabular-nums ${s.rank}`}>{sessionVoteCount}</span>
           )}
-
-          {/* Heart button — no box, just the icon */}
           <div className="relative">
-            {/* +1 popup */}
             {showPlus && (
               <span
                 className={`absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold ${s.rank} pointer-events-none`}
                 style={{ animation: 'floatUp 0.8s ease-out forwards' }}
-              >
-                +1
-              </span>
+              >+1</span>
             )}
             <button
               type="button"
@@ -1815,95 +1825,21 @@ const VotingPage: React.FC<VotingPageProps> = ({
         </div>
       </div>
 
-      {/* Voter Code + Tabs Bar */}
+      {/* Search Bar */}
       <div className="bg-[#EFE7DA] border-b border-[#DFD3C3]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <KeyRound className="w-3.5 h-3.5 text-[#6B3F23] shrink-0" />
-            <span className="text-[#6F5341]">Your Daily Code:</span>
-            <code className="font-mono font-bold text-[#2C1A10] bg-[#FFFDF9] px-2 py-0.5 rounded-lg border border-[#D9CBB9]">
-              {voterSession?.voterCode || 'Loading...'}
-            </code>
-            <button
-              type="button"
-              onClick={handleCopyCode}
-              className="px-2 py-1 rounded-lg border border-[#D9CBB9] bg-[#FFFDF9] hover:bg-[#EFE7DA] text-[11px] font-medium text-[#4E3628] inline-flex items-center gap-1 transition-colors"
-            >
-              {copiedCode ? <Check className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3" />}
-              {copiedCode ? 'Copied!' : 'Copy'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowCodeEditor((v) => !v)}
-              className="text-[11px] font-medium text-[#6B3F23] hover:underline"
-            >
-              {showCodeEditor ? 'Cancel' : 'Use existing code'}
-            </button>
-          </div>
-
-          {/* Tabs + Search */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#FFFDF9] border border-[#D9CBB9]">
-              <button
-                type="button"
-                onClick={() => setActiveTab('vote')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'vote'
-                    ? 'bg-gradient-to-r from-[#DC2626] to-[#2563EB] text-white shadow'
-                    : 'text-[#6F5341] hover:text-[#2C1A10]'
-                }`}
-              >
-                <Heart className="w-3 h-3 fill-current" />
-                Vote ({enabledHousemates.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('rankings')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                  activeTab === 'rankings'
-                    ? 'bg-[#2C1A10] text-[#FFFDF9] shadow'
-                    : 'text-[#6F5341] hover:text-[#2C1A10]'
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5" />
-                Rankings
-              </button>
-            </div>
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#9A7E6B] absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Find housemate..."
-                className="w-44 min-h-[36px] pl-8 pr-2.5 py-1 rounded-xl bg-[#FFFDF9] border border-[#D9CBB9] text-xs text-[#2C1A10] placeholder:text-[#9A7E6B] focus:outline-none focus:border-[#6B3F23]"
-              />
-            </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex justify-end">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#9A7E6B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Find housemate..."
+              className="w-44 min-h-[36px] pl-8 pr-2.5 py-1 rounded-xl bg-[#FFFDF9] border border-[#D9CBB9] text-xs text-[#2C1A10] placeholder:text-[#9A7E6B] focus:outline-none focus:border-[#6B3F23]"
+            />
           </div>
         </div>
       </div>
-
-      {/* Code editor */}
-      {showCodeEditor && (
-        <form onSubmit={handleApplyCode} className="bg-[#F5EFE6] border-b border-[#DFD3C3]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              value={codeInput}
-              onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-              placeholder="Enter voter code (e.g. CAP-A1B2C3)"
-              className="flex-1 min-w-[180px] min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#D9CBB9] text-xs font-mono text-[#2C1A10] focus:outline-none focus:border-[#6B3F23]"
-            />
-            <button
-              type="submit"
-              disabled={switchingCode}
-              className="min-h-[38px] px-4 rounded-xl bg-[#2C1A10] hover:bg-[#3D2510] text-xs font-semibold text-[#FFFDF9] transition-colors"
-            >
-              {switchingCode ? 'Checking...' : 'Load Code'}
-            </button>
-          </div>
-        </form>
-      )}
 
       {/* Feedback banner */}
       {(feedback || errorMsg || remaining === 0) && (
@@ -1920,65 +1856,15 @@ const VotingPage: React.FC<VotingPageProps> = ({
 
       {/* Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-        {activeTab === 'rankings' ? (
-          <div className="space-y-3">
-            {filteredList.length === 0
-              ? <div className="py-20 text-center text-sm text-[#6F5341]">No housemates matched "{search}".</div>
-              : filteredList.map((hm) => {
-                const rank = rankById.get(hm.id) || 1;
-                const pct = totalVotes > 0 ? (hm.votes / totalVotes) * 100 : 0;
-                const net = getNetwork(hm.name);
-                const s = netStyle(net);
-                return (
-                  <div key={hm.id} className={`rounded-2xl border-2 ${s.border} bg-[#FFFDF9] p-3.5 flex items-center gap-3.5`}>
-                    <div className={`w-9 text-center font-mono text-sm font-bold tabular-nums shrink-0 ${rank === 1 ? 'text-yellow-500' : s.rank}`}>
-                      {rank === 1 ? <Crown className="w-5 h-5 mx-auto text-yellow-500" /> : `#${rank}`}
-                    </div>
-                    <div className={`h-12 w-12 rounded-xl overflow-hidden shrink-0 border-2 ${s.border}`}>
-                      {hm.imageUrl
-                        ? <img src={hm.imageUrl} alt={hm.name} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-                        : <div className={`h-full w-full bg-gradient-to-br ${s.avatar} flex items-center justify-center text-xs font-bold text-white`}>{getInitialsV(hm.name)}</div>
-                      }
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-display text-sm font-bold text-[#2C1A10] truncate">{hm.name}</span>
-                          {s.label && <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${s.badge}`}>{s.label}</span>}
-                        </div>
-                        <span className={`font-mono text-xs font-bold tabular-nums shrink-0 ${s.rank}`}>{hm.votes.toLocaleString()} ({pct.toFixed(1)}%)</span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#EFE7DA] overflow-hidden">
-                        <div className={`h-full rounded-full transition-all duration-500 ${s.bar}`}
-                          style={{ width: `${Math.min(100, Math.max(pct, hm.votes > 0 ? 3 : 0))}%` }} />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={remaining <= 0 || busyId === hm.id}
-                      onClick={() => void handleCast(hm.id, hm.name, 1)}
-                      className={`min-h-[38px] px-3.5 rounded-xl ${s.btn} disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-1.5 shrink-0 transition-colors`}
-                    >
-                      <Heart className="w-3.5 h-3.5 fill-current" />
-                      Vote
-                    </button>
-                  </div>
-                );
-              })
-            }
-          </div>
-        ) : (
-          <div>
-            {filteredList.length === 0
-              ? <div className="py-20 text-center text-sm text-[#6F5341]">No housemates matched "{search}".</div>
-              : <>
-                  <GroupSection title="Kapamilya" list={kapamilyaList} net="kapamilya" />
-                  <GroupSection title="Kapuso"    list={kapusoList}    net="kapuso"    />
-                  <GroupSection title="Others"    list={otherList}     net="other"     />
-                </>
-            }
-          </div>
-        )}
+        {filteredList.length === 0
+          ? <div className="py-20 text-center text-sm text-[#6F5341]">No housemates matched "{search}".</div>
+          : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {[...filteredList]
+                .sort((a, b) => (rankById.get(a.id) || 99) - (rankById.get(b.id) || 99))
+                .map((hm) => <HousemateCard key={hm.id} hm={hm} />)
+              }
+            </div>
+        }
       </div>
     </main>
   );

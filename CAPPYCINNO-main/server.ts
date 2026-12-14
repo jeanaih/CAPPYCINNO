@@ -4,6 +4,100 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
+
+// ── Service Account JWT helper ──────────────────────────────────────────────
+const SA_PATH = path.join(process.cwd(), 'service-account.json');
+
+interface ServiceAccount {
+  client_email: string;
+  private_key: string;
+  token_uri: string;
+}
+
+let _saCache: ServiceAccount | null = null;
+function loadServiceAccount(): ServiceAccount | null {
+  if (_saCache) return _saCache;
+  if (!fs.existsSync(SA_PATH)) return null;
+  try {
+    _saCache = JSON.parse(fs.readFileSync(SA_PATH, 'utf-8')) as ServiceAccount;
+    return _saCache;
+  } catch { return null; }
+}
+
+let _saTokenCache: { token: string; expiresAt: number } | null = null;
+async function getServiceAccountToken(): Promise<string | null> {
+  if (_saTokenCache && Date.now() < _saTokenCache.expiresAt - 60_000) {
+    return _saTokenCache.token;
+  }
+  const sa = loadServiceAccount();
+  if (!sa) return null;
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/spreadsheets',
+    aud: sa.token_uri,
+    exp: now + 3600,
+    iat: now,
+  })).toString('base64url');
+
+  const sign = crypto.createSign('RSA-SHA256');
+  sign.update(`${header}.${payload}`);
+  const sig = sign.sign(sa.private_key, 'base64url');
+  const jwt = `${header}.${payload}.${sig}`;
+
+  const res = await fetch(sa.token_uri, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt,
+    }),
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { access_token?: string; expires_in?: number };
+  if (!data.access_token) return null;
+  _saTokenCache = { token: data.access_token, expiresAt: Date.now() + (data.expires_in ?? 3600) * 1000 };
+  return _saTokenCache.token;
+}
+
+async function pushHousematesToSheet(spreadsheetId: string, housemates: HousemateCandidate[]): Promise<void> {
+  const token = await getServiceAccountToken();
+  if (!token || !spreadsheetId) return;
+
+  const sorted = [...housemates].filter(h => h.enabled).sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  const total = sorted.reduce((s, h) => s + (h.votes || 0), 0);
+  const header = ['rank', 'id', 'name', 'imageUrl', 'tagline', 'votes', 'sharePercent', 'enabled', 'updatedAt'];
+  const rows = sorted.map((hm, idx) => [
+    String(idx + 1),
+    hm.id,
+    hm.name,
+    hm.imageUrl || '',
+    hm.tagline || 'Housemate',
+    String(hm.votes || 0),
+    total > 0 ? `${((hm.votes / total) * 100).toFixed(2)}%` : '0.00%',
+    String(hm.enabled),
+    hm.updatedAt || new Date().toISOString(),
+  ]);
+  const values = [header, ...rows];
+
+  // Clear then write
+  await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/HousemateVotes!A1:Z500:clear`,
+    { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
+  ).catch(() => undefined);
+
+  await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/HousemateVotes!A1?valueInputOption=USER_ENTERED`,
+    {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ range: 'HousemateVotes!A1', majorDimension: 'ROWS', values }),
+    }
+  ).catch(() => undefined);
+}
+// ────────────────────────────────────────────────────────────────────────────
 import type {
   AnnouncementItem,
   AnnouncementType,
@@ -826,13 +920,22 @@ async function startServer(): Promise<void> {
     const entry = dayBucket[voterCode] || { count: 0, housemateIds: [] };
     const limit = votingStore.dailyVoteLimit || 10;
     const used = Math.max(0, entry.count || 0);
+
+    // Count votes per housemate from the housemateIds array
+    const housemateIds: string[] = entry.housemateIds || [];
+    const votesByHousemate: Record<string, number> = {};
+    for (const id of housemateIds) {
+      votesByHousemate[id] = (votesByHousemate[id] || 0) + 1;
+    }
+
     return {
       voterCode,
       dateKey,
       dailyLimit: limit,
       votesUsedToday: used,
       remainingVotesToday: Math.max(0, limit - used),
-      lastVotedHousemateIds: entry.housemateIds || [],
+      lastVotedHousemateIds: housemateIds,
+      votesByHousemate,
     };
   }
 
@@ -1296,13 +1399,19 @@ async function startServer(): Promise<void> {
       updatedAt: now,
     };
 
-    const nextIds = Array.from(new Set([...(existingEntry.housemateIds || []), housemateId])).slice(-20);
+    // Push the housemateId `count` times so per-housemate tally is accurate
+    const nextIds = [...(existingEntry.housemateIds || []), ...Array(count).fill(housemateId)];
     dayBucket[voterCode] = {
       count: existingEntry.count + count,
       housemateIds: nextIds,
     };
     votingStore.updatedAt = now;
     saveVoting(votingStore);
+
+    // Auto-push updated housemate votes to Google Sheets (fire-and-forget)
+    if (sheetsConfig.spreadsheetId) {
+      void pushHousematesToSheet(sheetsConfig.spreadsheetId, votingStore.housemates);
+    }
 
     res.setHeader(
       'Set-Cookie',
