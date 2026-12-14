@@ -1,0 +1,6 @@
+{
+  "passcodeHash": "973080dbcb777e413015ddb0f5b2a5b67d08ad899650d17c3e423d82e5a202ed1b5e8736b784bce2f9c7106cef7d7529dea4f59626d877917b7df4dd25ad7c39",
+  "salt": "1d8117353d855d65724f6f532b1dd8bd",
+  "isDefaultPasscode": false,
+  "sessionSecret": "42fb144917908e927fd187440b4b1fef20eadc6b7e1582d9c4a30df5c4c9b32e"
+}

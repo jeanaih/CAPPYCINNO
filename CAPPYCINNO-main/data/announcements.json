@@ -1,0 +1,14 @@
+{
+  "announcements": [
+    {
+      "id": "ann-welcome",
+      "title": "Live Broadcast & Fan Voting Open",
+      "message": "Switch between Primetime and Extra feeds anytime, or open the Heart icon to cast your 10 free daily votes for your favorite Housemates.",
+      "type": "live",
+      "pinned": true,
+      "enabled": true,
+      "createdAt": "2026-12-14T01:29:08.656Z"
+    }
+  ],
+  "updatedAt": "2026-12-14T02:43:45.023Z"
+}

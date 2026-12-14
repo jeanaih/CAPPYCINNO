@@ -1,0 +1,191 @@
+{
+  "dailyVoteLimit": 10,
+  "housemates": [
+    {
+      "id": "hm-daniela-stranner",
+      "name": "Daniela Stranner",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/FqGa7u8tC2b59pp1.webp",
+      "tagline": "Housemate",
+      "votes": 9,
+      "enabled": true,
+      "updatedAt": "2026-12-14T03:16:09.893Z"
+    },
+    {
+      "id": "hm-eugene-reggio",
+      "name": "Eugene Reggio",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWHO7s-DjnT39aSLQ4iaC0A36VrdZ-bSsJiGmrQhiGGE9V84LeO8ByIwHP&s=10",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-gehlee-dangca",
+      "name": "Gehlee Dangca",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/VgEMh3H_gOSoSdL0.webp",
+      "tagline": "Housemate",
+      "votes": 11,
+      "enabled": true,
+      "updatedAt": "2026-12-14T02:41:15.908Z"
+    },
+    {
+      "id": "hm-jeo-ong",
+      "name": "Jeo Ong",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/YCzPaQ4rHPHjjnrv.webp",
+      "tagline": "Housemate",
+      "votes": 10,
+      "enabled": true,
+      "updatedAt": "2026-12-14T02:41:31.611Z"
+    },
+    {
+      "id": "hm-lorelaine-sa-osa",
+      "name": "Lorelaine Sañosa",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/iKWKGsMVfzDvbwwh.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-nathan-garcia",
+      "name": "Nathan Garcia",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/04eniIN8J5dPl8Tm.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-primo-alterado",
+      "name": "Primo Alterado",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/1J6jL_8QscadBIT2.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-race-matias",
+      "name": "Race Matias",
+      "imageUrl": "https://pbbcollab.com/media/2026/12/qPbwflllIgg3fNB3.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-victoria-vargas",
+      "name": "Victoria Vargas",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlVdOGa1XQqk4AB-pTSENQiCZMJIKkUwuT-a3aRH3RfEaL0PG3HhtJbGYf&s=10",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-allen-ansay",
+      "name": "Allen Ansay",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/mPXMlD8A_XbvqqIL.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-anthony-constantino",
+      "name": "Anthony Constantino",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/pgBJq0eOAVdz4b5O.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-bela-arcal",
+      "name": "Bela Arcal",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/mgidWLVTza_DwQWf.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-lans-nagal",
+      "name": "Lans Nagal",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/YHq7VjqIhpMSFAQk.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-lexi-gonzales",
+      "name": "Lexi Gonzales",
+      "imageUrl": "https://pbbcollab.com/media/2026/12/38GNgO404lwOS5Bu.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-mikee-quintos",
+      "name": "Mikee Quintos",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/iTH4nkp-Iyahgs5x.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-ronnie-pasamba",
+      "name": "Ronnie Pasamba",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/VxSUFHqk8D5BNZ1w.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-winwyn-marquez",
+      "name": "Winwyn Marquez",
+      "imageUrl": "https://pbbcollab.com/media/2026/11/52I428y-e7NOXr6n.webp",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    },
+    {
+      "id": "hm-yza-uy",
+      "name": "Yza Uy",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6oqa_mCX40q8Q1U-l8B2fDRWON7HQgM-3Ue4cv_mEyvRjvu6NKnW-JLs&s=10",
+      "tagline": "Housemate",
+      "votes": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-14T01:29:08.658Z"
+    }
+  ],
+  "dailyUsage": {
+    "2026-12-14": {
+      "CAP-F0EF67": {
+        "count": 10,
+        "housemateIds": [
+          "hm-gehlee-dangca"
+        ]
+      },
+      "CAP-E3E010": {
+        "count": 10,
+        "housemateIds": [
+          "hm-gehlee-dangca",
+          "hm-jeo-ong"
+        ]
+      },
+      "CAP-CE8292": {
+        "count": 10,
+        "housemateIds": [
+          "hm-daniela-stranner"
+        ]
+      }
+    }
+  },
+  "updatedAt": "2026-12-14T03:42:28.132Z"
+}

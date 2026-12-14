@@ -1,0 +1,8 @@
+{
+  "name": "CAPPYCINNO STREAM",
+  "description": "CAPPYCINNO STREAM — Multi-device live streaming and episode replay platform with Dual Screen, Pop-Out floating player, and alternate server sources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
